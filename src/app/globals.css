@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #000000;
+  --bg-surface: #0a0a0d;
+  --bg-glass: rgba(9, 9, 11, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-hover: rgba(255, 255, 255, 0.18);
+
+  --accent-primary: #ff4533;
+  --accent-primary-hover: #ff5a4a;
+  --status-emerald: #34d399;
+  --status-sky: #38bdf8;
+  --status-amber: #f59e0b;
+  --status-red: #ef4444;
+
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-muted: rgba(255, 255, 255, 0.55);
+
+  --font-main: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@theme inline {
+  --font-sans: var(--font-main);
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.font-serif-italic {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
+}
+
+/* Elevated dark glass card */
+.glass-card {
+  background: rgba(9, 9, 11, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.glass-surface-solid {
+  background: #0a0a0d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Subtle conic orb glow behind header & key summary/CTA cards only */
+.glow-box {
+  position: relative;
+  isolation: isolate;
+}
+
+.glow-box::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from 140deg at 50% 50%,
+    rgba(255, 69, 51, 0.28) 0deg,
+    rgba(255, 255, 255, 0.08) 80deg,
+    rgba(56, 189, 248, 0.14) 170deg,
+    rgba(255, 255, 255, 0.05) 260deg,
+    rgba(255, 69, 51, 0.28) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.75;
+}
+
+.glow-box::after {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  border-radius: inherit;
+  background: radial-gradient(
+    60% 55% at 15% 0%,
+    rgba(255, 69, 51, 0.11),
+    transparent 70%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-box::before,
+  .glow-box::after {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Primary CTA */
+.btn-primary {
+  background-color: #ff4533;
+  color: #ffffff;
+  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #ff5a4a;
+  box-shadow: 0 0 22px rgba(255, 69, 51, 0.32);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Native date input dark scheme */
+input[type="date"] {
+  color-scheme: dark;
+}
