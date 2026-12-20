@@ -89,6 +89,7 @@ export default function WeeklyWorkspace() {
 
   const [ownerFilter, setOwnerFilter] = useState("All");
   const [weekOffset, setWeekOffset] = useState(0);
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   const [toast, setToast] = useState(null);
 
@@ -134,8 +135,39 @@ export default function WeeklyWorkspace() {
     }
   }, []);
 
+  // Hydrate owner & week from URL on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const owner = params.get("owner");
+    const week = params.get("week");
+
+    if (owner && OWNER_OPTIONS.includes(owner)) {
+      setOwnerFilter(owner);
+    }
+    if (week !== null && !Number.isNaN(Number(week))) {
+      setWeekOffset(parseInt(week, 10));
+    }
+    setFiltersHydrated(true);
+  }, []);
+
+  // Persist owner & week to URL
+  useEffect(() => {
+    if (!filtersHydrated || typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (ownerFilter !== "All") params.set("owner", ownerFilter);
+    if (weekOffset !== 0) params.set("week", String(weekOffset));
+
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, [filtersHydrated, ownerFilter, weekOffset]);
+
   useEffect(() => {
     fetchLeads();
+    const handleFocus = () => fetchLeads();
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
   }, [fetchLeads]);
 
   const weekDays = useMemo(() => buildWeekDays(weekOffset), [weekOffset]);

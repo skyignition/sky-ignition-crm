@@ -46,6 +46,7 @@ export default function CommandCenterWorkspace() {
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [errorBanner, setErrorBanner] = useState(null);
   const [ownerFilter, setOwnerFilter] = useState("Combined");
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
 
   const fetchLeads = useCallback(async () => {
     setSyncState("loading");
@@ -78,6 +79,24 @@ export default function CommandCenterWorkspace() {
       setErrorBanner(err.message || "Unable to sync with Google Sheets.");
     }
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const owner = new URLSearchParams(window.location.search).get("owner");
+    if (owner && OWNER_PILLS.includes(owner)) {
+      setOwnerFilter(owner);
+    }
+    setFiltersHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!filtersHydrated || typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (ownerFilter !== "Combined") params.set("owner", ownerFilter);
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, [filtersHydrated, ownerFilter]);
 
   useEffect(() => {
     fetchLeads();

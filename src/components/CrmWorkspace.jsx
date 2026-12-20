@@ -11,6 +11,7 @@ import NewLeadModal from "@/components/NewLeadModal";
 import {
   LINKEDIN_STAGES,
   PRIORITY_UK_HUBS,
+  getTodayIso,
   isDisqualifiedStage,
   isActivePipelineStage,
   getFollowUpStatus,
@@ -34,6 +35,7 @@ export default function CrmWorkspace() {
   const [cityFilter, setCityFilter] = useState("All");
   const [stageFilter, setStageFilter] = useState("All");
   const [dueOnly, setDueOnly] = useState(false);
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
 
   // Drawer & Modal
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
@@ -82,20 +84,49 @@ export default function CrmWorkspace() {
     }
   }, []);
 
-  // Apply deep-link filters from Command Center (?owner=...&city=...&stage=...&track=...)
+  // Hydrate filters from URL on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
     const owner = params.get("owner");
     const city = params.get("city");
     const stage = params.get("stage");
     const track = params.get("track");
+    const due = params.get("due");
 
+    if (q) setSearchQuery(q);
     if (owner) setOwnerFilter(owner);
     if (city) setCityFilter(city);
     if (stage) setStageFilter(stage);
     if (track) setTrackFilter(track);
+    if (due === "1" || due === "true") setDueOnly(true);
+    setFiltersHydrated(true);
   }, []);
+
+  // Persist active filters to URL so refreshes keep state consistent
+  useEffect(() => {
+    if (!filtersHydrated || typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (ownerFilter !== "All") params.set("owner", ownerFilter);
+    if (trackFilter !== "All") params.set("track", trackFilter);
+    if (cityFilter !== "All") params.set("city", cityFilter);
+    if (stageFilter !== "All") params.set("stage", stageFilter);
+    if (dueOnly) params.set("due", "1");
+
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, [
+    filtersHydrated,
+    searchQuery,
+    ownerFilter,
+    trackFilter,
+    cityFilter,
+    stageFilter,
+    dueOnly,
+  ]);
 
   useEffect(() => {
     fetchLeads();
@@ -469,7 +500,10 @@ export default function CrmWorkspace() {
           availableStages={availableStages}
           onSelectLead={(lead) => setSelectedRowIndex(lead.rowIndex)}
           onStageChange={(rowIndex, nextStage) =>
-            handleUpdateLead(rowIndex, { linkedinStage: nextStage })
+            handleUpdateLead(rowIndex, {
+              linkedinStage: nextStage,
+              lastTouchDate: getTodayIso(),
+            })
           }
         />
       </main>

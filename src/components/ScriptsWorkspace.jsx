@@ -100,6 +100,7 @@ export default function ScriptsWorkspace() {
   // Filters & Personalizer state
   const [trackFilter, setTrackFilter] = useState("All Scripts");
   const [selectedLeadRow, setSelectedLeadRow] = useState(null);
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
   const [leadSearch, setLeadSearch] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -143,6 +144,30 @@ export default function ScriptsWorkspace() {
       setErrorBanner(err.message || "Unable to sync with Google Sheets.");
     }
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const track = params.get("track");
+    const lead = params.get("lead");
+    if (track && TRACK_FILTER_OPTIONS.includes(track)) {
+      setTrackFilter(track);
+    }
+    if (lead && !Number.isNaN(Number(lead))) {
+      setSelectedLeadRow(parseInt(lead, 10));
+    }
+    setFiltersHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!filtersHydrated || typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (trackFilter !== "All Scripts") params.set("track", trackFilter);
+    if (selectedLeadRow !== null) params.set("lead", String(selectedLeadRow));
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, [filtersHydrated, trackFilter, selectedLeadRow]);
 
   useEffect(() => {
     fetchLeads();
