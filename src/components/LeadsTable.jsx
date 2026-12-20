@@ -1,7 +1,8 @@
 "use client";
 
-import { Globe, Linkedin, ChevronRight } from "lucide-react";
+import { Globe, ChevronRight } from "lucide-react";
 import {
+  LINKEDIN_STAGES,
   ensureHttpUrl,
   getStageStyle,
   getFollowUpStatus,
@@ -28,7 +29,9 @@ export default function LeadsTable({
   leads,
   isLoading,
   selectedRowIndex,
+  availableStages,
   onSelectLead,
+  onStageChange,
 }) {
   if (isLoading) {
     return (
@@ -91,9 +94,16 @@ export default function LeadsTable({
                 lead.linkedinStage
               );
               const websiteHref = ensureHttpUrl(lead.websiteUrl);
-              const linkedinHref = ensureHttpUrl(lead.linkedinUrl);
               const dm = splitDecisionMaker(lead.decisionMaker);
               const ownerLower = (lead.assignedOwner || "").trim().toLowerCase();
+              const currentStage = lead.linkedinStage || "Not Started";
+              const stageOptions = Array.from(
+                new Set([
+                  ...LINKEDIN_STAGES,
+                  ...(availableStages || []),
+                  currentStage,
+                ])
+              ).filter(Boolean);
 
               return (
                 <tr
@@ -159,16 +169,29 @@ export default function LeadsTable({
                     </span>
                   </td>
 
-                  {/* LinkedIn Stage (Sole status pill per row) */}
-                  <td className="whitespace-nowrap px-3 py-4 align-top">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono-meta text-[11.5px] font-medium ${stageStyle.bg} ${stageStyle.border} ${stageStyle.text}`}
+                  {/* LinkedIn Stage (Inline Select — syncs directly to Google Sheets) */}
+                  <td
+                    className="whitespace-nowrap px-3 py-4 align-top"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <select
+                      aria-label={`Stage for ${lead.agencyName}`}
+                      value={currentStage}
+                      onChange={(e) =>
+                        onStageChange?.(lead.rowIndex, e.target.value)
+                      }
+                      className={`h-7 max-w-[175px] cursor-pointer rounded-full border px-2.5 font-mono-meta text-[11.5px] font-medium transition focus:outline-none focus:ring-1 focus:ring-white/30 ${stageStyle.bg} ${stageStyle.border} ${stageStyle.text}`}
                     >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${stageStyle.dot}`}
-                      />
-                      <span>{lead.linkedinStage || "Not Started"}</span>
-                    </span>
+                      {stageOptions.map((stage) => (
+                        <option
+                          key={stage}
+                          value={stage}
+                          className="bg-[#0a0a0d] text-white"
+                        >
+                          {stage}
+                        </option>
+                      ))}
+                    </select>
                   </td>
 
                   {/* Next Follow-Up */}
@@ -209,22 +232,6 @@ export default function LeadsTable({
                       ) : (
                         <span className="inline-flex h-8 w-8 items-center justify-center text-white/15">
                           <Globe className="h-3.5 w-3.5" />
-                        </span>
-                      )}
-
-                      {linkedinHref ? (
-                        <a
-                          href={linkedinHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Open LinkedIn Profile"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.02] text-[#38bdf8]/80 transition hover:border-[#38bdf8]/45 hover:bg-[#38bdf8]/12 hover:text-[#38bdf8]"
-                        >
-                          <Linkedin className="h-3.5 w-3.5" />
-                        </a>
-                      ) : (
-                        <span className="inline-flex h-8 w-8 items-center justify-center text-white/15">
-                          <Linkedin className="h-3.5 w-3.5" />
                         </span>
                       )}
 

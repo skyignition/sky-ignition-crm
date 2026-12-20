@@ -466,7 +466,11 @@ export default function CrmWorkspace() {
           leads={filteredLeads}
           isLoading={syncState === "loading" && leads.length === 0}
           selectedRowIndex={selectedRowIndex}
+          availableStages={availableStages}
           onSelectLead={(lead) => setSelectedRowIndex(lead.rowIndex)}
+          onStageChange={(rowIndex, nextStage) =>
+            handleUpdateLead(rowIndex, { linkedinStage: nextStage })
+          }
         />
       </main>
 

@@ -11,6 +11,7 @@ import {
 const NAV_ITEMS = [
   { id: "leads", label: "Leads", href: "/" },
   { id: "command-center", label: "Command Center", href: "/command-center" },
+  { id: "weekly", label: "Weekly", href: "/weekly" },
   { id: "scripts", label: "Scripts", href: "/scripts" },
   { id: "qualification", label: "SOP", href: "/qualification" },
 ];
